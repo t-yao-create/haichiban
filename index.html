@@ -222,7 +222,8 @@ body.postfull .layout{grid-template-columns:minmax(0,1fr)}
 .msg{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:var(--onwhite);padding:10px 16px;border-radius:10px;font-weight:700;max-width:92vw;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .msg.ng{background:var(--red);color:#fff} .msg.warn{background:var(--amber);color:#fff}
 /* 人マスタ */
-#rlist,#vlist{overflow-x:auto}#rlist td,#rlist th{white-space:normal}#allow-box{overflow-x:auto}#allow-box td,#allow-box th{white-space:normal;word-break:break-all} /* 許可一覧のメールの表もタブレット幅ではみ出していた(1054px) */ /* 2026-11-29 点検: ②の便・定作業の表がタブレット幅で横にはみ出していた(930px) */
+#rlist,#vlist{overflow-x:auto}#rlist td,#rlist th{white-space:normal}
+@media (max-width:520px){.msearch{flex-wrap:wrap}.msearch input{width:100%}.hcard details,#me-sched{overflow-x:auto}.hcard td,.hcard th,#me-sched td,#me-sched th{white-space:normal}} /* スマホ幅: ②の検索の行・④の記録の表・⑤のKOTの表がはみ出していた(2026-11-29 点検) */#allow-box{overflow-x:auto}#allow-box td,#allow-box th{white-space:normal;word-break:break-all} /* 許可一覧のメールの表もタブレット幅ではみ出していた(1054px) */ /* 2026-11-29 点検: ②の便・定作業の表がタブレット幅で横にはみ出していた(930px) */
 #kym-note{order:9;flex:1 1 100%;font-size:12px;margin-top:-2px} /* 経営の「今月はまだ途中」は箱の並びの下に1行(2026-11-29) */
 .plist>.hcard:only-child{grid-column:1/-1} /* 2026-11-29 点検: 1枚だけのとき右半分が空いていた */
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
