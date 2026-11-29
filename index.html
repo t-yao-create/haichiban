@@ -101,7 +101,7 @@ select,input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;back
 .day[aria-selected="true"]{border:2px solid var(--navy);background:var(--navy-bg)}
 .day .hole{position:absolute;top:-7px;right:-4px;background:var(--red);color:#fff;border-radius:10px;font-size:12px;font-weight:700;padding:0 6px}
 .day.sun b{color:var(--red)} .day.sat b{color:var(--navy)}
-@media (max-width:520px){.days{gap:3px}.day{padding:3px 1px}.day b{font-size:13px}.day small{font-size:10px;display:block}.day .hole{position:static;display:inline-block;margin-top:2px;font-size:10px;padding:0 4px}.day .td{display:none}.day.today{box-shadow:inset 0 -3px 0 var(--amber)}} /* スマホ: 穴の印を日付の下に(重なって読めなかった) */
+@media (max-width:520px){.days{gap:3px}.day{padding:3px 1px}.day b{font-size:12px;letter-spacing:-.3px}.day small{font-size:10px;display:block}.day .hole{position:static;display:inline-block;margin-top:2px;font-size:10px;padding:0 4px}.day .td{display:none}.day.today{box-shadow:inset 0 -3px 0 var(--amber)}} /* スマホ: 穴の印を日付の下に(重なって読めなかった) */
 /* 見方の切替 */
 .views{display:inline-flex;flex-wrap:wrap;border:1px solid var(--navy);border-radius:8px;overflow:hidden}
 .views button{border:0;white-space:nowrap;background:var(--card);color:var(--navy-d);padding:4px 10px;font-weight:700;cursor:pointer}
@@ -301,8 +301,7 @@ th,td{padding:7px 8px}
 tbody tr:nth-child(even) td, table tr:nth-child(even) td{background:var(--slot)}
 table tr:nth-child(even) td.l1{background:var(--red-bg)} table tr:nth-child(even) td.l2{background:var(--amber-bg)} table tr:nth-child(even) td.l3{background:var(--green-bg)}
 .card.scroll table th{position:sticky;top:0;z-index:1}
-.day b{font-size:16px}
-.day small{font-size:12px}
+@media (min-width:521px){.day b{font-size:16px}.day small{font-size:12px}} /* スマホ幅(520以下)の小さい字の決まりを上書きしないように(2026-11-29 点検: 「10/26」が切れていた) */
 .tile{min-height:44px}
 .slot{min-height:50px}
 .msg{font-size:15px;line-height:1.4;max-width:min(92vw,720px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -751,7 +750,7 @@ table tr:nth-child(even) td.l1{background:var(--red-bg)} table tr:nth-child(even
     const badge=document.querySelector('.badge');if(badge)badge.textContent='本番(マスタはデータベース)';
     // 取込の新しさ: KOTは毎朝5時(前日分)と21時、Y-systemは6:30/12:00/17:15。古いときは赤で知らせる(PCが眠っていた・タスクが失敗した)
     try{const A=window.LIVE_IMPORT_AT||{};const now=Date.now();const f=iso=>{if(!iso)return '—';const d=new Date(iso);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};const old=(iso,h)=>iso&&(now-new Date(iso).getTime())>h*3600e3;
-      const parts=[['KOT',A.kot,30],['Y-system',A.ys,14],['Y-system倉庫',A.wh,14],['倉庫の工程',A.whflow,14],['倉庫QR',A.qr,30*24],['デジタコ',A.digitaco,30]].map(([n,iso,h])=>`${n} <b class="${old(iso,h)||!iso?'l1':''}">${f(iso)}</b>`);
+      const parts=[['KOT',A.kot,30],['Y-system',A.ys,14],['Y-system倉庫',A.wh,14],['倉庫の工程',A.whflow,14],['倉庫QR(月1回)',A.qr,30*24],['デジタコ',A.digitaco,30]].map(([n,iso,h])=>`${n} <b class="${old(iso,h)||!iso?'l1':''}">${f(iso)}</b>`);
       const el=document.createElement('span');el.className='hint';el.id='imp-at';el.innerHTML='取込: '+parts.join('・');const topEl=$('.top');if(topEl)topEl.appendChild(el)/* 上の固定部分のいちばん下の行(2026-11-29: 拠点の行に入れると行が割れた) */}catch(e){}
     const out=document.createElement('button');out.className='btn small';out.textContent='ログアウト';out.style.marginLeft='8px';out.addEventListener('click',async()=>{await flush();await sb.auth.signOut();location.reload()});(note||badge).after(out);
     // 経営だけ: いま開いているこのページ(index_live.html)を、公開の置き場(Storage の app/haichiban.html)へ上げる。種類は text/html で上げる(ダッシュボードからだと text/plain になるため)
