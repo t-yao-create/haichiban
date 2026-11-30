@@ -204,6 +204,7 @@ select,input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;back
 body.postfull .tabs,body.postfull #board .bhead,body.postfull #board .filters,body.postfull #selbar,body.postfull .side,body.postfull #howto,body.postfull #orgview .hint{display:none!important}
 body.postfull .layout{grid-template-columns:minmax(0,1fr)}
 body.postfull #today>*:not(.td-grid),body.postfull #today .td-card:not([data-sec=plan]),body.postfull #today .td-card[data-sec=plan] .td-act,body.postfull #today .td-card[data-sec=plan] .views{display:none!important}body.postfull #today .td-card[data-sec=plan]{font-size:19px}body.postfull #today .td-card[data-sec=plan] .pill{font-size:16px}body:not(.postfull) #td-post-exit{display:none} /* きょうの配置の貼り出し(2026-11-30) */
+@media print{body.postfull .top,body.postfull #td-post-exit{display:none!important}body.postfull #today .td-card[data-sec=plan]{border:0;box-shadow:none;font-size:16px}} /* 貼り出しをA4に印刷 */
 /* 右の箱 */
 .side{display:flex;flex-direction:column;gap:12px;position:sticky;top:calc(var(--toph,0px) + var(--bheadh,0px) + 8px)}
 @media (max-width:900px){.side{position:static}}
