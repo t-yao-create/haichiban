@@ -1,0 +1,1 @@
+{"name": "人員配置盤", "short_name": "配置盤", "start_url": "./", "display": "standalone", "background_color": "#f5f7fb", "theme_color": "#1f3a5f", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
