@@ -631,7 +631,7 @@ table tr:nth-child(even) td.l1{background:var(--red-bg)} table tr:nth-child(even
   box('<b>配置盤</b><p class="hint">マスタを読んでいます…</p>');
   const [sites,people,vehicles,runs,states,extra,billTos,customers,items,rates,kPay,kFixed,kCf,kExp,kCm,kSm]=await Promise.all([
     sb.from('site').select('*').order('sort'), sb.from('person').select('*').eq('active',true), sb.from('vehicle').select('*').eq('active',true), sb.from('run').select('*').eq('active',true), sb.from('app_state').select('key,data,updated_at').eq('kind','ls'),
-    sb.from('app_state').select('kind,key,data,updated_at').in('kind',['kot','kot_req','ys','qr','digitaco','wh','whflow']),
+    sb.from('app_state').select('kind,key,data,updated_at').in('kind',['kot','kot_req','ys','qr','digitaco','wh','whflow','task']),
     sb.from('bill_to').select('*').eq('active',true).order('sort'), sb.from('customer').select('*').eq('active',true).order('sort'), sb.from('price_item').select('*').eq('active',true).order('sort'), sb.from('price_rate').select('item,valid_from,price').order('valid_from'),
     sb.from('person_pay').select('*'), sb.from('cost_fixed').select('*'), sb.from('cf_month').select('*'), sb.from('cf_expense').select('*'), sb.from('person_cost_month').select('*'), sb.from('sales_month').select('*')]); // 経営の数字(経営だけ返る。表が無いときは error) // 段階2-2: 宛名・得意先・品目・単価(単価は経営だけ返る)
   for(const r of [sites,people,vehicles,runs,states,extra])if(r.error){box('<b>配置盤</b><p>読めませんでした: '+r.error.message+'</p>');return}
@@ -678,6 +678,7 @@ table tr:nth-child(even) td.l1{background:var(--red-bg)} table tr:nth-child(even
       YS.push({id,ys:true,kind:'スポット',site,date:r.key,name:`タイヤ便${String(b.ben).replace(/^便/,'')}(Y-system)`,start:b.start||'08:00',end:b.end||'17:00',vtype:null,drive:true,veh:null,procs:['d2','unl'],need:1,from:'Y-system',note:`店${b.stops||0}・配送${b.qd||0}本・回収${b.qc||0}本。担当と時間はY-systemのダイヤが正(ここで動かしても次の取込で戻る)`});
       if(b.pid&&pidOk(b.pid))(ysAsg[r.key]=ysAsg[r.key]||[]).push({item:id,pid:b.pid,role:'スポット',srole:''})}}
     else if(r.kind==='whflow'){WHF[r.key]=d}
+    else if(r.kind==='task'){(window.LIVE_TASKS=window.LIVE_TASKS||{})[r.key]=d} // PCの取込の結果(kot/run_task.py)
     else if(r.kind==='wh'){WHD[r.key]={off:(d.off||[]).filter(pidOk),early:Object.fromEntries(Object.entries(d.early||{}).filter(([p])=>pidOk(p))),workday:d.workday!==false,n:(d.plan||[]).length}; // 野々市の勤務シフト(休み・早上がり)と作業計画の帯(矢尾さん④ 2026-11-17)
       (d.plan||[]).forEach((b,i)=>{const id=`wh_${r.key}_${i}`;const pids=(b.pids||[]).filter(pidOk);
         YS.push({id,ys:true,wh:true,kind:'スポット',site:'nn',date:r.key,name:`${b.item}(Y-system倉庫)`,start:b.start||'09:30',end:b.end||'18:00',vtype:null,drive:false,veh:null,procs:[],need:pids.length,from:'Y-system',note:'野々市の作業計画の帯。担当と時間はY-systemの作業計画が正(ここで動かしても次の取込で戻る)。担当が休みになった分だけ穴(北陸製菓の人ならY-systemで、他の拠点の応援ならここで枠に配置)'});
@@ -686,7 +687,7 @@ table tr:nth-child(even) td.l1{background:var(--red-bg)} table tr:nth-child(even
   window.LIVE_WHFLOW=WHF; // ⑬ 工程と滞留(野々市)
   REQ.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   window.__PC_IMPORT={kot:Object.keys(ATT).length,req:REQ.length,ys:YS.filter(y=>!y.wh).length,wh:Object.keys(WHD).length,qr:Object.keys(LIVE_QR).length,rows:(extra.data||[]).length}; // 点検用(件数だけ)
-  const IMP_AT={};for(const r of (extra.data||[])){if(r.updated_at&&(!IMP_AT[r.kind]||r.updated_at>IMP_AT[r.kind]))IMP_AT[r.kind]=r.updated_at}window.LIVE_IMPORT_AT=IMP_AT; // 取込の新しさ(帯に出す)
+  const IMP_AT={};for(const r of (extra.data||[])){if(r.kind==='task')continue;if(r.updated_at&&(!IMP_AT[r.kind]||r.updated_at>IMP_AT[r.kind]))IMP_AT[r.kind]=r.updated_at}window.LIVE_IMPORT_AT=IMP_AT; // 取込の新しさ(帯に出す)
   // 許可一覧(ログインできる人): 経営だけ読める・直せる(allow_write)。②に一覧と追加・削除を出す
   if(allow.layer==='経営'){const loadAllow=async()=>{const {data:al}=await sb.from('allowlist').select('email,person_id,layer,note').order('email');window.LIVE_ALLOW=al||[]};await loadAllow();
     window.ALLOW_SAVE=async(row)=>{const {error}=await sb.from('allowlist').upsert(row,{onConflict:'email'});if(error)return error.message;await loadAllow();return null};
@@ -778,7 +779,9 @@ table tr:nth-child(even) td.l1{background:var(--red-bg)} table tr:nth-child(even
     // 取込の新しさ: KOTは毎朝5時(前日分)と21時、Y-systemは6:30/12:00/17:15。古いときは赤で知らせる(PCが眠っていた・タスクが失敗した)
     try{const A=window.LIVE_IMPORT_AT||{};const now=Date.now();const f=iso=>{if(!iso)return '—';const d=new Date(iso);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};const old=(iso,h)=>iso&&(now-new Date(iso).getTime())>h*3600e3;
       const parts=[['KOT',A.kot,30],['Y-system',A.ys,14],['Y-system倉庫',A.wh,14],['倉庫の工程',A.whflow,14],['倉庫QR(月1回)',A.qr,30*24],['デジタコ',A.digitaco,30]].map(([n,iso,h])=>`${n} <b class="${old(iso,h)||!iso?'l1':''}">${f(iso)}</b>`);
-      const el=document.createElement('span');el.className='hint';el.id='imp-at';el.innerHTML='取込: '+parts.join('・')+(parts.some(x=>x.includes('class="l1"'))?' <b class="l1">止まっている取込があります。事務所PCのタスクスケジューラで「配置盤」のタスクを手で動かす</b>':'');const topEl=$('.top');if(topEl)topEl.appendChild(el)/* 上の固定部分のいちばん下の行(2026-11-29: 拠点の行に入れると行が割れた) */}catch(e){}
+      const el=document.createElement('span');el.className='hint';el.id='imp-at';const TN={kot_prev:'KOT 前日分(5:00)',kot_today:'KOT 当日途中(21:00)',ys_am:'Y-system 朝(6:30)',ys_noon:'Y-system 昼(12:00)',ys_pm:'Y-system 夕(17:15)',digitaco:'デジタコ(7:40)',keiei:'経営の数字(10:05)',topics_am:'講習の記録 朝(7:10)',topics_pm:'講習の記録 夜(21:10)',dm:'休みのDM(15分おき)'};
+      const failed=Object.entries(window.LIVE_TASKS||{}).filter(([k,v])=>v&&v.code&&v.at&&(now-new Date(v.at).getTime())<48*3600e3).map(([k,v])=>`${TN[k]||k} ${f(v.at)}: ${(v.results||[]).filter(x=>x.code).map(x=>`${String(x.script).replace(/^.*\//,'').replace(/\.py.*$/,'')}「${x.tail||'終了コード '+x.code}」`).join(' / ')}`);
+      el.innerHTML='取込: '+parts.join('・')+(parts.some(x=>x.includes('class="l1"'))?' <b class="l1">止まっている取込があります。事務所PCのタスクスケジューラで「配置盤」のタスクを手で動かす</b>':'')+(failed.length?`<br><b class="l1">失敗した取込(48時間以内)</b>: ${failed.map(x=>x.replace(/</g,'&lt;')).join(' ／ ')}`:'');const topEl=$('.top');if(topEl)topEl.appendChild(el)/* 上の固定部分のいちばん下の行(2026-11-29: 拠点の行に入れると行が割れた) */}catch(e){}
     const out=document.createElement('button');out.className='btn small';out.textContent='ログアウト';out.style.marginLeft='8px';out.addEventListener('click',async()=>{await flush();await sb.auth.signOut();location.reload()});(note||badge).after(out);
     // 経営だけ: いま開いているこのページ(index_live.html)を、公開の置き場(Storage の app/haichiban.html)へ上げる。種類は text/html で上げる(ダッシュボードからだと text/plain になるため)
     // (Storage への上げ替えボタンは廃止: supabase.co のアドレスは HTML を text/plain で返す仕様。公開ページは外の置き場に置く)
