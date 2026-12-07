@@ -759,7 +759,7 @@ table tr:nth-child(even) td.l1{background:var(--red-bg)} table tr:nth-child(even
   run(data);
   for(const sc of (window.__APP_SCRIPTS||[])){if(['data.js','attendance.js','digitaco.js','kot_requests.js'].includes(sc.name))continue;run(sc.code)}
   try{WH=WHD}catch(e){console.error('倉庫のシフト',e)} // logic.js の WH(野々市の勤務シフト)に入れる(logic.js が let WH={} を宣言したあと)
-  // 本番の⑧: 倉庫QRの得意先(試作の c1)を本当の名前に(品目の表はまだデータベースに無いので、名前だけ本物。金額の表は段階2-2で)
+  // 本番の⑧: 倉庫QRの得意先(試作の c1)を本当の名前に(品目の表はまだ本番に無いので、名前だけ本物。金額の表は段階2-2で)
   try{if(!window.LIVE_BILLING){const c1=CUSTOMERS.find(c=>c.id==='c1');if(c1&&Object.keys(LIVE_QR).length){c1.name='北陸製菓(倉庫QR)'}}}catch(e){}
   // Y-systemのタイヤ便を、その週の作業(スポット)と配置に入れる。Y-systemが正なので、前回の取込の分は入れ替える(リーダーが動かしても次の読み込みで戻る)
   window.applyYsWeek=function(){try{const before=JSON.stringify({s:SPOTS.filter(s=>s.ys).map(s=>s.id),a:WEEK.map(d=>asgOn(d).filter(a=>/^(ys|wh)_/.test(String(a.item))))});
@@ -797,7 +797,7 @@ table tr:nth-child(even) td.l1{background:var(--red-bg)} table tr:nth-child(even
   document.title='人員配置盤';
   const WORDS=[['人員配置盤 試作','人員配置盤'],['ログインの層(試作用に切替)','ログイン'],['(本番は全端末、試作は同じ端末)','(全端末)'],['(ここで押すのは試作の代わり)',''],['(試作では作業の車両は変えられません)',''],
     ['(仮データは10/27と10/28だけ。本番は毎朝5時に前日分が入ります)','(毎朝5時に前日分、21時に当日の途中分が入ります)'],['仮データで動く試作','本番'],
-    ['得意先・宛名・単価・金額はすべて架空(業務の流れを見るための試作)。本物の数字は入れていません。層の切替は試作用で、本番はログインした人の層で箱の有無が決まります(経営以外には金額の箱そのものが出ません)。','宛名・得意先・品目・単価はデータベース(本物)。単価と金額は経営だけに出ます(ほかの層には金額の箱そのものが出ません)。'],
+    ['得意先・宛名・単価・金額はすべて架空(業務の流れを見るための試作)。本物の数字は入れていません。層の切替は試作用で、本番はログインした人の層で箱の有無が決まります(経営以外には金額の箱そのものが出ません)。','宛名・得意先・品目・単価は本物(本番に保存)。単価と金額は経営だけに出ます(ほかの層には金額の箱そのものが出ません)。'],
     ['(本番に保存)',''],
     // 本人へのDMは 11/26 から事務所PCが15分おきに自動で送っている(kot/send_dm.py)。「DMの自動送信はこれから」の読み替えは 2026-12-07 に外した
     ['・本人へSMS済・','・本人へSlack DM済・'],
